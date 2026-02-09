@@ -1,0 +1,9 @@
+date,type,locale,locale_name,description,transferred
+2017-01-01,Holiday,National,Ecuador,Primer dia del ano,False
+2017-05-01,Holiday,National,Ecuador,Dia del trabajo,False
+2017-07-24,Holiday,National,Ecuador,Natalicio de Simon Bolivar,False
+2017-08-10,Holiday,National,Ecuador,Primer Grito de Independencia,False
+2017-10-09,Holiday,National,Ecuador,Independencia de Guayaquil,False
+2017-11-02,Holiday,National,Ecuador,Dia de Difuntos,False
+2017-12-25,Holiday,National,Ecuador,Navidad,False
+2017-12-31,Holiday,National,Ecuador,Noche Vieja,False
