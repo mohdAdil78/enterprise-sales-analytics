@@ -19,8 +19,67 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Border, Side, Alignment
 import json
 import re
+import os
+import shutil
+from pathlib import Path
 from dataclasses import dataclass
 from typing import List, Dict, Any, Optional, Tuple
+
+# Function to setup images directory
+def setup_images_directory():
+    """Setup images directory with placeholder files and copy from source folders if available"""
+    images_dir = Path('images')
+    required_images = [
+        'dashboard_overview.png',
+        'analytics_view.png', 
+        'spreadsheet_module.png',
+        'ml_forecasting.png',
+        'ui_design.png'
+    ]
+    
+    # Create images directory if it doesn't exist
+    if not images_dir.exists():
+        images_dir.mkdir(exist_ok=True)
+    
+    # Check for source folders and copy images if available
+    source_folders = ['screenshots', 'assets', 'img', 'media']
+    
+    for source_folder in source_folders:
+        source_path = Path(source_folder)
+        if source_path.exists():
+            for image_file in required_images:
+                source_file = source_path / image_file
+                dest_file = images_dir / image_file
+                
+                # Copy if source exists and destination doesn't
+                if source_file.exists() and not dest_file.exists():
+                    try:
+                        shutil.copy2(source_file, dest_file)
+                        print(f"Copied {image_file} from {source_folder}/")
+                    except Exception as e:
+                        print(f"Error copying {image_file}: {e}")
+    
+    # Create placeholder files for missing images
+    for image_file in required_images:
+        dest_file = images_dir / image_file
+        if not dest_file.exists():
+            create_placeholder_image(dest_file, image_file)
+
+def create_placeholder_image(file_path, filename):
+    """Create a simple placeholder image file"""
+    try:
+        # Create a simple 1x1 pixel PNG as placeholder
+        # This is a minimal valid PNG file
+        placeholder_data = b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\tpHYs\x00\x00\x0b\x13\x00\x0b\x13\x01\x00\x9a\x9c\x18\x00\x00\x00\nIDATx\x9cc\xf8\x00\x00\x00\x01\x00\x01\x00\x00\x00\x00IEND\xaeB`\x82'
+        
+        with open(file_path, 'wb') as f:
+            f.write(placeholder_data)
+        print(f"Created placeholder: {filename}")
+    except Exception as e:
+        print(f"Error creating placeholder {filename}: {e}")
+
+# Call the function to setup images directory
+setup_images_directory()
 
 # Page configuration
 st.set_page_config(
@@ -179,16 +238,205 @@ st.markdown("""
         box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
     }
     
+    /* Custom scrollable tabs */
+    .custom-tabs-container {
+        position: relative;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(30, 41, 59, 0.8) 100%);
+        border-radius: 12px;
+        padding: 0.5rem;
+        border: 1px solid rgba(148, 163, 184, 0.1);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        margin-bottom: 1.5rem;
+        backdrop-filter: blur(10px);
+    }
+    
+    .tabs-scroll-wrapper {
+        position: relative;
+        overflow: hidden;
+        border-radius: 8px;
+    }
+    
+    .tabs-scroll-container {
+        display: flex;
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        scrollbar-width: none; /* Firefox */
+        -ms-overflow-style: none; /* IE/Edge */
+        padding: 0.25rem;
+        gap: 0.5rem;
+        align-items: center;
+        min-height: 48px;
+    }
+    
+    .tabs-scroll-container::-webkit-scrollbar {
+        display: none; /* Chrome/Safari */
+    }
+    
+    .custom-tab {
+        flex-shrink: 0;
+        border-radius: 24px;
+        padding: 0.625rem 1.25rem;
+        font-weight: 500;
+        color: #94A3B8;
+        background: rgba(15, 23, 42, 0.4);
+        border: 1px solid rgba(148, 163, 184, 0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-size: 0.875rem;
+        letter-spacing: 0.025em;
+        cursor: pointer;
+        white-space: nowrap;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .custom-tab::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        border-radius: 24px;
+    }
+    
+    .custom-tab:hover {
+        background: rgba(30, 41, 59, 0.6);
+        border-color: rgba(59, 130, 246, 0.3);
+        color: #E2E8F0;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        text-decoration: none;
+    }
+    
+    .custom-tab:hover::before {
+        opacity: 1;
+    }
+    
+    .custom-tab.active {
+        background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4), 0 0 0 1px rgba(59, 130, 246, 0.2);
+        transform: translateY(-1px);
+        font-weight: 600;
+    }
+    
+    .custom-tab.active::before {
+        opacity: 0;
+    }
+    
+    .custom-tab.active::after {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 50%, #06B6D4 100%);
+        border-radius: 24px;
+        z-index: -1;
+        opacity: 0.6;
+        animation: glow 2s ease-in-out infinite alternate;
+    }
+    
+    @keyframes glow {
+        from {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+        to {
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);
+        }
+    }
+    
+    .tab-scroll-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        color: #E2E8F0;
+        width: 36px;
+        height: 36px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 10;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-size: 16px;
+        font-weight: 600;
+        backdrop-filter: blur(10px);
+    }
+    
+    .tab-scroll-btn:hover {
+        background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+        border-color: transparent;
+        color: white;
+        transform: translateY(-50%) scale(1.1);
+        box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+    }
+    
+    .tab-scroll-btn.left {
+        left: 8px;
+    }
+    
+    .tab-scroll-btn.right {
+        right: 8px;
+    }
+    
+    .tab-scroll-btn.disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+        background: rgba(30, 41, 59, 0.5);
+        border-color: rgba(148, 163, 184, 0.1);
+        color: #64748B;
+    }
+    
+    .tab-scroll-btn.disabled:hover {
+        background: rgba(30, 41, 59, 0.5);
+        border-color: rgba(148, 163, 184, 0.1);
+        color: #64748B;
+        transform: translateY(-50%) scale(1);
+        box-shadow: none;
+    }
+    
     /* Professional sidebar */
     [data-testid="stSidebar"] {
         background: #111827;
         border-right: 1px solid #1E293B;
-        width: 260px !important;
+        width: 280px !important;
+        max-height: 100vh;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #334155 #1E293B;
+    }
+    
+    [data-testid="stSidebar"]::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    [data-testid="stSidebar"]::-webkit-scrollbar-track {
+        background: #1E293B;
+    }
+    
+    [data-testid="stSidebar"]::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 3px;
     }
     
     [data-testid="stSidebar"] > div:first-child {
         background: transparent;
         padding: 0.75rem;
+        max-height: none;
+        overflow: visible;
     }
     
     .sidebar-content {
@@ -197,6 +445,8 @@ st.markdown("""
         padding: 0.875rem;
         margin: 0.5rem 0;
         border: 1px solid #334155;
+        min-height: fit-content;
+        overflow: visible;
     }
     
     .sidebar-content strong {
@@ -211,11 +461,86 @@ st.markdown("""
     /* Dark input fields */
     .stSelectbox > div > div,
     .stMultiSelect > div > div,
-    .stDateInput > div > div {
+    .stDateInput > div > div,
+    .stSlider > div > div,
+    .stNumberInput > div > div {
         background: #1E293B;
         border: 1px solid #334155;
         border-radius: 4px;
         color: #E5E7EB;
+        min-height: 40px;
+        padding: 0.5rem;
+        margin: 0.25rem 0;
+        overflow: visible;
+    }
+    
+    .stSelectbox > div > div:hover,
+    .stMultiSelect > div > div:hover,
+    .stDateInput > div > div:hover,
+    .stSlider > div > div:hover,
+    .stNumberInput > div > div:hover {
+        border-color: #3B82F6;
+        box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+    }
+    
+    /* Ensure proper spacing and visibility */
+    .stSelectbox, .stMultiSelect, .stDateInput, .stSlider, .stNumberInput {
+        margin: 0.5rem 0;
+        min-height: auto;
+        overflow: visible;
+    }
+    
+    /* Fix dropdown visibility */
+    .stSelectbox [data-baseweb="select"],
+    .stMultiSelect [data-baseweb="multi-select"] {
+        background: #1E293B;
+        border: 1px solid #334155;
+        color: #E5E7EB;
+        border-radius: 4px;
+        padding: 0.5rem;
+        min-height: 40px;
+        overflow: visible;
+        z-index: 1000;
+    }
+    
+    /* Fix multiselect dropdown */
+    .stMultiSelect [data-baseweb="multi-select"] {
+        min-height: 60px;
+        overflow: visible;
+    }
+    
+    .stMultiSelect [data-baseweb="multi-select"] > div {
+        overflow: visible;
+        max-height: none;
+    }
+    
+    /* Date input fixes */
+    .stDateInput [data-baseweb="date-input"] {
+        background: #1E293B;
+        border: 1px solid #334155;
+        color: #E5E7EB;
+        border-radius: 4px;
+        padding: 0.5rem;
+        min-height: 40px;
+        overflow: visible;
+    }
+    
+    /* Slider fixes */
+    .stSlider [data-baseweb="slider"] {
+        padding: 0.5rem 0;
+        min-height: 50px;
+        overflow: visible;
+    }
+    
+    /* Number input fixes */
+    .stNumberInput [data-baseweb="number-input"] {
+        background: #1E293B;
+        border: 1px solid #334155;
+        color: #E5E7EB;
+        border-radius: 4px;
+        padding: 0.5rem;
+        min-height: 40px;
+        overflow: visible;
     }
     
     /* Professional buttons */
@@ -382,31 +707,68 @@ def load_uploaded_data(uploaded_file):
 
 def create_sidebar_data_input():
     """Create sidebar with data input options"""
-    st.sidebar.markdown("## 📁 Data Source")
+    st.sidebar.markdown("""
+    <div style='background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.8) 100%); 
+                backdrop-filter: blur(10px); 
+                border: 1px solid rgba(148, 163, 184, 0.1); 
+                border-radius: 12px; 
+                padding: 1.25rem; 
+                margin-bottom: 1rem; 
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);'>
+        <div style='display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;'>
+            <span style='font-size: 1.25rem; opacity: 0.9;'>📁</span>
+            <span style='color: #F8FAFC; font-size: 1rem; font-weight: 600; letter-spacing: -0.025em;'>Data Source</span>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
     
     data_source = st.sidebar.radio(
-        "Select Data Source",
+        "Select Source",
         ["Default Dataset", "Upload CSV"],
-        index=0
+        index=0,
+        label_visibility="collapsed"
     )
     
     df = None
     
     if data_source == "Default Dataset":
-        st.sidebar.info("📊 Using default training dataset")
+        st.sidebar.markdown("""
+        <div style='background: rgba(59, 130, 246, 0.1); 
+                    border: 1px solid rgba(59, 130, 246, 0.2); 
+                    border-radius: 8px; 
+                    padding: 0.75rem; 
+                    margin-bottom: 1rem;'>
+            <div style='display: flex; align-items: center; gap: 0.5rem;'>
+                <span style='font-size: 0.875rem;'>📊</span>
+                <span style='color: #93C5FD; font-size: 0.8125rem; font-weight: 500;'>Using default training dataset</span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
         df = load_default_data()
     else:
         uploaded_file = st.sidebar.file_uploader(
             "📤 Upload CSV File",
             type=['csv'],
-            help="Upload a CSV file with columns: date, sales, family, store_nbr, onpromotion"
+            help="Upload a CSV file with columns: date, sales, family, store_nbr, onpromotion",
+            label_visibility="visible"
         )
         
         if uploaded_file is not None:
             with st.sidebar.spinner("🔄 Processing data..."):
                 df = load_uploaded_data(uploaded_file)
                 if df is not None:
-                    st.sidebar.success("✅ Data loaded successfully!")
+                    st.sidebar.markdown("""
+                    <div style='background: rgba(34, 197, 94, 0.1); 
+                                border: 1px solid rgba(34, 197, 94, 0.2); 
+                                border-radius: 8px; 
+                                padding: 0.75rem; 
+                                margin-bottom: 1rem;'>
+                        <div style='display: flex; align-items: center; gap: 0.5rem;'>
+                            <span style='font-size: 0.875rem;'>✅</span>
+                            <span style='color: #86EFAC; font-size: 0.8125rem; font-weight: 500;'>Data loaded successfully!</span>
+                        </div>
+                    </div>
+                    """, unsafe_allow_html=True)
     
     return df
 
@@ -415,24 +777,79 @@ def create_sidebar_filters(df):
     if df is None:
         return None, None, None, None
     
-    st.sidebar.markdown("## 📊 Dataset Overview")
+    records_count = df.shape[0]
+    features_count = df.shape[1]
+    min_date = df['date'].min().date()
+    max_date = df['date'].max().date()
+    stores_count = df['store_nbr'].nunique()
+    categories_count = df['family'].nunique()
+    total_sales = df['sales'].sum()
     
     st.sidebar.markdown(f"""
-    <div class="sidebar-content">
-        <strong>📈 Key Metrics</strong>
-        <div style='margin-top: 1rem; line-height: 1.8;'>
-        📏 Records: <span style='float: right; font-weight: 600;'>{df.shape[0]:,}</span><br>
-        📐 Features: <span style='float: right; font-weight: 600;'>{df.shape[1]}</span><br>
-        📅 From: <span style='float: right; font-weight: 600;'>{df['date'].min().date()}</span><br>
-        📅 To: <span style='float: right; font-weight: 600;'>{df['date'].max().date()}</span><br>
-        🏪 Stores: <span style='float: right; font-weight: 600;'>{df['store_nbr'].nunique()}</span><br>
-        📦 Categories: <span style='float: right; font-weight: 600;'>{df['family'].nunique()}</span><br>
-        💰 Total Sales: <span style='float: right; font-weight: 600;'>{df['sales'].sum():,.0f}</span>
+    <div style='background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.8) 100%); 
+                backdrop-filter: blur(10px); 
+                border: 1px solid rgba(148, 163, 184, 0.1); 
+                border-radius: 12px; 
+                padding: 1.25rem; 
+                margin-bottom: 1rem; 
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);'>
+        <div style='display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;'>
+            <span style='font-size: 1.25rem; opacity: 0.9;'>📊</span>
+            <span style='color: #F8FAFC; font-size: 1rem; font-weight: 600; letter-spacing: -0.025em;'>Dataset Overview</span>
+        </div>
+        <div style='background: rgba(15, 23, 42, 0.6); 
+                    border: 1px solid rgba(148, 163, 184, 0.1); 
+                    border-radius: 8px; 
+                    padding: 1rem;'>
+            <div style='color: #94A3B8; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;'>Key Metrics</div>
+            <div style='line-height: 1.6; font-size: 0.8125rem;'>
+                <div style='display: flex; justify-content: space-between; margin-bottom: 0.25rem;'>
+                    <span style='color: #64748B;'>📏 Records</span>
+                    <span style='color: #F8FAFC; font-weight: 600;'>{records_count:,}</span>
+                </div>
+                <div style='display: flex; justify-content: space-between; margin-bottom: 0.25rem;'>
+                    <span style='color: #64748B;'>📐 Features</span>
+                    <span style='color: #F8FAFC; font-weight: 600;'>{features_count}</span>
+                </div>
+                <div style='display: flex; justify-content: space-between; margin-bottom: 0.25rem;'>
+                    <span style='color: #64748B;'>📅 From</span>
+                    <span style='color: #F8FAFC; font-weight: 600;'>{min_date}</span>
+                </div>
+                <div style='display: flex; justify-content: space-between; margin-bottom: 0.25rem;'>
+                    <span style='color: #64748B;'>📅 To</span>
+                    <span style='color: #F8FAFC; font-weight: 600;'>{max_date}</span>
+                </div>
+                <div style='display: flex; justify-content: space-between; margin-bottom: 0.25rem;'>
+                    <span style='color: #64748B;'>🏪 Stores</span>
+                    <span style='color: #F8FAFC; font-weight: 600;'>{stores_count}</span>
+                </div>
+                <div style='display: flex; justify-content: space-between; margin-bottom: 0.25rem;'>
+                    <span style='color: #64748B;'>📦 Categories</span>
+                    <span style='color: #F8FAFC; font-weight: 600;'>{categories_count}</span>
+                </div>
+                <div style='display: flex; justify-content: space-between;'>
+                    <span style='color: #64748B;'>💰 Total Sales</span>
+                    <span style='color: #F8FAFC; font-weight: 600;'>${total_sales:,.0f}</span>
+                </div>
+            </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
     
-    st.sidebar.markdown("## 🔍 Filters")
+    st.sidebar.markdown("""
+    <div style='background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.8) 100%); 
+                backdrop-filter: blur(10px); 
+                border: 1px solid rgba(148, 163, 184, 0.1); 
+                border-radius: 12px; 
+                padding: 1.25rem; 
+                margin-bottom: 1rem; 
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);'>
+        <div style='display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;'>
+            <span style='font-size: 1.25rem; opacity: 0.9;'>🔍</span>
+            <span style='color: #F8FAFC; font-size: 1rem; font-weight: 600; letter-spacing: -0.025em;'>Filters</span>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
     
     min_date = df['date'].min().date()
     max_date = df['date'].max().date()
@@ -1151,10 +1568,31 @@ def create_spreadsheet_page():
 
 def create_spreadsheet_sidebar():
     """Create sidebar with spreadsheet-specific controls"""
-    st.sidebar.markdown("## 📊 Spreadsheet Tools")
+    st.sidebar.markdown("""
+    <div style='background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.8) 100%); 
+                backdrop-filter: blur(10px); 
+                border: 1px solid rgba(148, 163, 184, 0.1); 
+                border-radius: 12px; 
+                padding: 1.25rem; 
+                margin-bottom: 1rem; 
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);'>
+        <div style='display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;'>
+            <span style='font-size: 1.25rem; opacity: 0.9;'>📊</span>
+            <span style='color: #F8FAFC; font-size: 1rem; font-weight: 600; letter-spacing: -0.025em;'>Spreadsheet Tools</span>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
     
     # Data validation
-    st.sidebar.markdown("### 📝 Data Validation")
+    st.sidebar.markdown("""
+    <div style='background: rgba(15, 23, 42, 0.6); 
+                border: 1px solid rgba(148, 163, 184, 0.1); 
+                border-radius: 8px; 
+                padding: 1rem; 
+                margin-bottom: 0.75rem;'>
+        <div style='color: #94A3B8; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;'>Data Validation</div>
+    </div>
+    """, unsafe_allow_html=True)
     validation_type = st.sidebar.selectbox(
         "Validation Type",
         ["None", "Number Range", "Text Length", "List Values", "Date Range"]
@@ -1460,6 +1898,167 @@ def generate_insights(df, forecast_df=None, anomalies_df=None):
     except Exception as e:
         st.error(f"Error generating insights: {str(e)}")
         return []
+
+def create_custom_scrollable_tabs(tab_names, tab_keys):
+    """Create modern pill-style tabs using Streamlit radio with custom styling"""
+    # Initialize session state for current tab if not exists
+    if 'active_tab' not in st.session_state:
+        st.session_state.active_tab = tab_keys[0]
+    
+    # Create mapping for display names to keys
+    tab_mapping = dict(zip(tab_names, tab_keys))
+    
+    # Custom CSS for pill-style radio buttons
+    st.markdown("""
+    <style>
+    .pill-tabs-container {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(30, 41, 59, 0.8) 100%);
+        border-radius: 12px;
+        padding: 0.5rem;
+        border: 1px solid rgba(148, 163, 184, 0.1);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        margin-bottom: 1.5rem;
+        backdrop-filter: blur(10px);
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    
+    .pill-tabs-container::-webkit-scrollbar {
+        display: none;
+    }
+    
+    .pill-tabs-container > div[data-baseweb="radio"] {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        min-height: 48px;
+        padding: 0.25rem;
+    }
+    
+    .pill-tabs-container > div[data-baseweb="radio"] > div {
+        display: flex !important;
+        gap: 0.5rem;
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+    
+    .pill-tab {
+        flex-shrink: 0 !important;
+        border-radius: 24px !important;
+        padding: 0.625rem 1.25rem !important;
+        font-weight: 500 !important;
+        color: #94A3B8 !important;
+        background: rgba(15, 23, 42, 0.4) !important;
+        border: 1px solid rgba(148, 163, 184, 0.1) !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        font-size: 0.875rem !important;
+        letter-spacing: 0.025em !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+        text-decoration: none !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        position: relative !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        min-width: fit-content !important;
+    }
+    
+    .pill-tab::before {
+        content: '' !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%) !important;
+        opacity: 0 !important;
+        transition: opacity 0.3s ease !important;
+        border-radius: 24px !important;
+    }
+    
+    .pill-tab:hover {
+        background: rgba(30, 41, 59, 0.6) !important;
+        border-color: rgba(59, 130, 246, 0.3) !important;
+        color: #E2E8F0 !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    }
+    
+    .pill-tab:hover::before {
+        opacity: 1 !important;
+    }
+    
+    .pill-tab[data-baseweb="radio-option"] {
+        background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%) !important;
+        color: white !important;
+        border-color: transparent !important;
+        box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4), 0 0 0 1px rgba(59, 130, 246, 0.2) !important;
+        transform: translateY(-1px) !important;
+        font-weight: 600 !important;
+    }
+    
+    .pill-tab[data-baseweb="radio-option"]::before {
+        opacity: 0 !important;
+    }
+    
+    .pill-tab[data-baseweb="radio-option"]::after {
+        content: '' !important;
+        position: absolute !important;
+        top: -2px !important;
+        left: -2px !important;
+        right: -2px !important;
+        bottom: -2px !important;
+        background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 50%, #06B6D4 100%) !important;
+        border-radius: 24px !important;
+        z-index: -1 !important;
+        opacity: 0.6 !important;
+        animation: glow 2s ease-in-out infinite alternate !important;
+    }
+    
+    @keyframes glow {
+        from {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4) !important;
+        }
+        to {
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.6) !important;
+        }
+    }
+    
+    /* Hide the actual radio input */
+    .pill-tab input[type="radio"] {
+        display: none !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    # Create the pill-style navigation using radio
+    with st.container():
+        st.markdown('<div class="pill-tabs-container">', unsafe_allow_html=True)
+        
+        # Get current selection index
+        try:
+            current_index = tab_keys.index(st.session_state.active_tab)
+        except ValueError:
+            current_index = 0
+            st.session_state.active_tab = tab_keys[0]
+        
+        selected_tab = st.radio(
+            "",
+            options=tab_names,
+            index=current_index,
+            key="navigation_radio",
+            label_visibility="collapsed",
+            horizontal=True
+        )
+        
+        st.markdown('</div>', unsafe_allow_html=True)
+    
+    # Update session state based on selection
+    if selected_tab in tab_mapping:
+        st.session_state.active_tab = tab_mapping[selected_tab]
 
 def create_overview_page(df):
     """Create Overview page with KPI cards and trends"""
@@ -2229,6 +2828,386 @@ def create_anomaly_detection_page(df):
             st.dataframe(display_df, use_container_width=True)
             st.markdown('</div>', unsafe_allow_html=True)
 
+def create_advanced_sales_dashboard(df):
+    """Create Advanced Sales Dashboard with enterprise-style layout"""
+    st.markdown('<div class="section-header"><h2>🚀 Advanced Sales Intelligence</h2></div>', unsafe_allow_html=True)
+    
+    if df is not None and not df.empty:
+        # Compact KPI Cards Row
+        col1, col2, col3, col4 = st.columns(4)
+        
+        with col1:
+            total_revenue = df['sales'].sum()
+            avg_deal_size = df['sales'].mean()
+            st.markdown(f"""
+            <div class="metric-card">
+                <span class="metric-icon">💼</span>
+                <h3>Total Pipeline</h3>
+                <h2>${total_revenue:,.0f}</h2>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        with col2:
+            conversion_rate = 0.68  # Simulated conversion rate
+            st.markdown(f"""
+            <div class="metric-card">
+                <span class="metric-icon">🎯</span>
+                <h3>Conversion Rate</h3>
+                <h2>{conversion_rate:.1%}</h2>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        with col3:
+            win_rate = 0.72  # Simulated win rate
+            st.markdown(f"""
+            <div class="metric-card">
+                <span class="metric-icon">🏆</span>
+                <h3>Win Rate</h3>
+                <h2>{win_rate:.1%}</h2>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        with col4:
+            sales_cycle = 45  # Simulated sales cycle days
+            st.markdown(f"""
+            <div class="metric-card">
+                <span class="metric-icon">⏱️</span>
+                <h3>Avg Sales Cycle</h3>
+                <h2>{sales_cycle}d</h2>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        st.markdown("<br>", unsafe_allow_html=True)
+        
+        # Opportunity Metrics Section
+        st.markdown('<div class="chart-container">', unsafe_allow_html=True)
+        st.markdown("### 📊 Opportunity Pipeline Analysis")
+        
+        col1, col2, col3 = st.columns(3)
+        
+        with col1:
+            # Create simulated opportunity stages data
+            stages = ['Prospecting', 'Qualification', 'Proposal', 'Negotiation', 'Closed Won']
+            opportunity_counts = [145, 98, 67, 34, 89]
+            opportunity_values = [2340000, 1890000, 1230000, 890000, 3450000]
+            
+            fig = go.Figure(data=[
+                go.Bar(
+                    x=stages,
+                    y=opportunity_counts,
+                    marker=dict(
+                        color=['#3B82F6', '#06B6D4', '#10B981', '#F59E0B', '#8B5CF6'],
+                        opacity=0.8
+                    ),
+                    text=opportunity_counts,
+                    textposition='auto',
+                )
+            ])
+            
+            fig.update_layout(
+                title='Opportunities by Stage',
+                xaxis_title='Sales Stage',
+                yaxis_title='Number of Opportunities',
+                template=None,
+                height=400,
+                plot_bgcolor='rgba(15, 23, 42, 0.5)',
+                paper_bgcolor='#0B1220',
+                font=dict(color='#F8FAFC', family='Inter'),
+                xaxis=dict(
+                    gridcolor='rgba(148, 163, 184, 0.1)',
+                    zerolinecolor='rgba(148, 163, 184, 0.1)',
+                    color='#94A3B8'
+                ),
+                yaxis=dict(
+                    gridcolor='rgba(148, 163, 184, 0.1)',
+                    zerolinecolor='rgba(148, 163, 184, 0.1)',
+                    color='#94A3B8'
+                ),
+                title_font=dict(color='#F8FAFC')
+            )
+            
+            st.plotly_chart(fig, use_container_width=True)
+        
+        with col2:
+            fig = go.Figure(data=[
+                go.Pie(
+                    labels=stages,
+                    values=opportunity_values,
+                    hole=0.6,
+                    marker=dict(
+                        colors=['#3B82F6', '#06B6D4', '#10B981', '#F59E0B', '#8B5CF6'],
+                        line=dict(color='#1E293B', width=2)
+                    ),
+                    textinfo='label+percent',
+                    textfont=dict(color='#F8FAFC', size=11)
+                )
+            ])
+            
+            fig.update_layout(
+                title='Pipeline Value Distribution',
+                template=None,
+                height=400,
+                plot_bgcolor='rgba(15, 23, 42, 0.5)',
+                paper_bgcolor='#0B1220',
+                font=dict(color='#F8FAFC', family='Inter'),
+                title_font=dict(color='#F8FAFC'),
+                legend=dict(
+                    bgcolor='rgba(30, 41, 59, 0.8)',
+                    bordercolor='rgba(148, 163, 184, 0.2)',
+                    font=dict(color='#94A3B8')
+                )
+            )
+            
+            st.plotly_chart(fig, use_container_width=True)
+        
+        with col3:
+            # Create opportunity metrics
+            metrics_data = {
+                'Metric': ['Total Opportunities', 'Avg Deal Size', 'Pipeline Health', 'New This Month'],
+                'Value': [433, f'${avg_deal_size:,.0f}', '87%', '67'],
+                'Change': ['+12%', '+8%', '+5%', '+23%'],
+                'Trend': ['📈', '📈', '📈', '📈']
+            }
+            
+            metrics_df = pd.DataFrame(metrics_data)
+            
+            st.markdown("#### 🎯 Key Opportunity Metrics")
+            for _, row in metrics_df.iterrows():
+                st.markdown(f"""
+                <div style='background: rgba(30, 41, 59, 0.6); 
+                           border: 1px solid rgba(148, 163, 184, 0.1); 
+                           border-radius: 8px; 
+                           padding: 0.75rem; 
+                           margin-bottom: 0.5rem;
+                           backdrop-filter: blur(10px);'>
+                    <div style='display: flex; justify-content: space-between; align-items: center;'>
+                        <span style='color: #94A3B8; font-size: 0.875rem; font-weight: 500;'>{row['Metric']}</span>
+                        <span style='color: #F8FAFC; font-size: 1.125rem; font-weight: 600;'>{row['Value']}</span>
+                    </div>
+                    <div style='display: flex; justify-content: space-between; align-items: center; margin-top: 0.25rem;'>
+                        <span style='color: #10B981; font-size: 0.75rem; font-weight: 500;'>{row['Change']}</span>
+                        <span style='font-size: 0.875rem;'>{row['Trend']}</span>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+        
+        st.markdown('</div>', unsafe_allow_html=True)
+        
+        # Marketing Channel Distribution
+        st.markdown('<div class="chart-container">', unsafe_allow_html=True)
+        st.markdown("### 📢 Marketing Channel Performance")
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            # Simulated marketing channel data
+            channels = ['Direct', 'Email', 'Social Media', 'Referral', 'Paid Ads', 'Content']
+            channel_leads = [234, 189, 156, 123, 98, 67]
+            channel_conversions = [89, 67, 45, 34, 23, 12]
+            
+            fig = go.Figure()
+            
+            fig.add_trace(go.Bar(
+                x=channels,
+                y=channel_leads,
+                name='Leads Generated',
+                marker=dict(color='#3B82F6', opacity=0.8)
+            ))
+            
+            fig.add_trace(go.Bar(
+                x=channels,
+                y=channel_conversions,
+                name='Conversions',
+                marker=dict(color='#10B981', opacity=0.8)
+            ))
+            
+            fig.update_layout(
+                title='Lead Generation by Channel',
+                xaxis_title='Marketing Channel',
+                yaxis_title='Count',
+                template=None,
+                height=400,
+                plot_bgcolor='rgba(15, 23, 42, 0.5)',
+                paper_bgcolor='#0B1220',
+                font=dict(color='#F8FAFC', family='Inter'),
+                xaxis=dict(
+                    gridcolor='rgba(148, 163, 184, 0.1)',
+                    zerolinecolor='rgba(148, 163, 184, 0.1)',
+                    color='#94A3B8'
+                ),
+                yaxis=dict(
+                    gridcolor='rgba(148, 163, 184, 0.1)',
+                    zerolinecolor='rgba(148, 163, 184, 0.1)',
+                    color='#94A3B8'
+                ),
+                title_font=dict(color='#F8FAFC'),
+                legend=dict(
+                    bgcolor='rgba(30, 41, 59, 0.8)',
+                    bordercolor='rgba(148, 163, 184, 0.2)',
+                    font=dict(color='#94A3B8')
+                )
+            )
+            
+            st.plotly_chart(fig, use_container_width=True)
+        
+        with col2:
+            # Channel conversion rates
+            conversion_rates = [channel_conversions[i]/channel_leads[i]*100 if channel_leads[i] > 0 else 0 for i in range(len(channels))]
+            
+            fig = go.Figure(data=[
+                go.Bar(
+                    x=channels,
+                    y=conversion_rates,
+                    marker=dict(
+                        color=['#3B82F6', '#06B6D4', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'],
+                        opacity=0.8
+                    ),
+                    text=[f'{rate:.1f}%' for rate in conversion_rates],
+                    textposition='auto',
+                )
+            ])
+            
+            fig.update_layout(
+                title='Conversion Rate by Channel (%)',
+                xaxis_title='Marketing Channel',
+                yaxis_title='Conversion Rate (%)',
+                template=None,
+                height=400,
+                plot_bgcolor='rgba(15, 23, 42, 0.5)',
+                paper_bgcolor='#0B1220',
+                font=dict(color='#F8FAFC', family='Inter'),
+                xaxis=dict(
+                    gridcolor='rgba(148, 163, 184, 0.1)',
+                    zerolinecolor='rgba(148, 163, 184, 0.1)',
+                    color='#94A3B8'
+                ),
+                yaxis=dict(
+                    gridcolor='rgba(148, 163, 184, 0.1)',
+                    zerolinecolor='rgba(148, 163, 184, 0.1)',
+                    color='#94A3B8'
+                ),
+                title_font=dict(color='#F8FAFC')
+            )
+            
+            st.plotly_chart(fig, use_container_width=True)
+        
+        st.markdown('</div>', unsafe_allow_html=True)
+        
+        # Stage-based Performance and Monthly Trends
+        st.markdown('<div class="chart-container">', unsafe_allow_html=True)
+        st.markdown("### 📈 Sales Performance Trends")
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            # Create monthly sales trends
+            monthly_sales = df.groupby(df['date'].dt.to_period('M'))['sales'].sum().reset_index()
+            monthly_sales['date'] = monthly_sales['date'].dt.to_timestamp()
+            
+            # Simulated target line
+            monthly_sales['target'] = monthly_sales['sales'].mean() * 1.2
+            
+            fig = go.Figure()
+            
+            fig.add_trace(go.Scatter(
+                x=monthly_sales['date'],
+                y=monthly_sales['sales'],
+                mode='lines+markers',
+                name='Actual Sales',
+                line=dict(color='#3B82F6', width=3),
+                marker=dict(size=6)
+            ))
+            
+            fig.add_trace(go.Scatter(
+                x=monthly_sales['date'],
+                y=monthly_sales['target'],
+                mode='lines',
+                name='Target',
+                line=dict(color='#EF4444', width=2, dash='dash'),
+                opacity=0.7
+            ))
+            
+            fig.update_layout(
+                title='Monthly Sales Performance vs Target',
+                xaxis_title='Month',
+                yaxis_title='Sales ($)',
+                template=None,
+                height=400,
+                plot_bgcolor='rgba(15, 23, 42, 0.5)',
+                paper_bgcolor='#0B1220',
+                font=dict(color='#F8FAFC', family='Inter'),
+                xaxis=dict(
+                    gridcolor='rgba(148, 163, 184, 0.1)',
+                    zerolinecolor='rgba(148, 163, 184, 0.1)',
+                    color='#94A3B8'
+                ),
+                yaxis=dict(
+                    gridcolor='rgba(148, 163, 184, 0.1)',
+                    zerolinecolor='rgba(148, 163, 184, 0.1)',
+                    color='#94A3B8'
+                ),
+                title_font=dict(color='#F8FAFC'),
+                legend=dict(
+                    bgcolor='rgba(30, 41, 59, 0.8)',
+                    bordercolor='rgba(148, 163, 184, 0.2)',
+                    font=dict(color='#94A3B8')
+                )
+            )
+            
+            st.plotly_chart(fig, use_container_width=True)
+        
+        with col2:
+            # Stage-based performance over time
+            # Simulated stage performance data
+            months = monthly_sales['date'].dt.strftime('%b').tolist()
+            
+            fig = go.Figure()
+            
+            for i, stage in enumerate(['Prospecting', 'Qualification', 'Proposal', 'Closed Won']):
+                # Simulate stage performance with some variation
+                base_values = [100, 80, 60, 40]
+                stage_values = [base_values[i] * (1 + 0.1 * np.sin(j)) for j in range(len(months))]
+                
+                fig.add_trace(go.Scatter(
+                    x=months,
+                    y=stage_values,
+                    mode='lines+markers',
+                    name=stage,
+                    line=dict(width=2.5),
+                    marker=dict(size=4)
+                ))
+            
+            fig.update_layout(
+                title='Stage Performance Trend',
+                xaxis_title='Month',
+                yaxis_title='Opportunity Count',
+                template=None,
+                height=400,
+                plot_bgcolor='rgba(15, 23, 42, 0.5)',
+                paper_bgcolor='#0B1220',
+                font=dict(color='#F8FAFC', family='Inter'),
+                xaxis=dict(
+                    gridcolor='rgba(148, 163, 184, 0.1)',
+                    zerolinecolor='rgba(148, 163, 184, 0.1)',
+                    color='#94A3B8'
+                ),
+                yaxis=dict(
+                    gridcolor='rgba(148, 163, 184, 0.1)',
+                    zerolinecolor='rgba(148, 163, 184, 0.1)',
+                    color='#94A3B8'
+                ),
+                title_font=dict(color='#F8FAFC'),
+                legend=dict(
+                    bgcolor='rgba(30, 41, 59, 0.8)',
+                    bordercolor='rgba(148, 163, 184, 0.2)',
+                    font=dict(color='#94A3B8')
+                )
+            )
+            
+            st.plotly_chart(fig, use_container_width=True)
+        
+        st.markdown('</div>', unsafe_allow_html=True)
+
 def create_data_table_page(df):
     """Create Data Table & Export page"""
     st.markdown('<div class="section-header"><h2>📋 Data Export & Analytics</h2></div>', unsafe_allow_html=True)
@@ -2304,11 +3283,10 @@ def create_data_table_page(df):
 
 def main():
     """Main dashboard function"""
-    # Clean enterprise header
-    st.markdown('<div class="enterprise-header">', unsafe_allow_html=True)
-    st.markdown('<div class="main-header">Enterprise Analytics Platform</div>', unsafe_allow_html=True)
-    st.markdown('<div class="subtitle">Advanced Business Intelligence & Forecasting</div>', unsafe_allow_html=True)
-    st.markdown('</div>', unsafe_allow_html=True)
+    # Modern enterprise SaaS hero section
+    st.markdown("""
+    <div style='background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #0F172A 100%); padding: 3rem 2rem; margin: -1.5rem -2rem 2rem -2rem; text-align: center; position: relative; border-bottom: 1px solid rgba(59, 130, 246, 0.2); overflow: hidden;'><div style='position: absolute; top: -50%; left: 50%; transform: translateX(-50%); width: 600px; height: 200px; background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.15) 0%, transparent 70%); pointer-events: none;'></div><div style='position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent 0%, #3B82F6 20%, #8B5CF6 50%, #06B6D4 80%, transparent 100%); opacity: 0.8;'></div><h1 style='font-size: 3.5rem; font-weight: 800; color: #F8FAFC; margin: 0 0 1rem 0; letter-spacing: -0.05em; line-height: 1.1; background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 0 40px rgba(59, 130, 246, 0.3);'>Enterprise Analytics Platform</h1><p style='font-size: 1.25rem; color: #94A3B8; margin: 0 0 2rem 0; font-weight: 400; letter-spacing: 0.025em; line-height: 1.5; max-width: 600px; margin-left: auto; margin-right: auto;'>Advanced Business Intelligence & AI-Powered Forecasting</p><div style='background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%); backdrop-filter: blur(20px); border: 1px solid rgba(148, 163, 184, 0.1); border-radius: 16px; padding: 1.5rem 2rem; margin: 0 auto; max-width: 800px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05); position: relative; overflow: hidden;'><div style='position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, #3B82F6 0%, #8B5CF6 50%, #06B6D4 100%); opacity: 0.6;'></div><div style='display: flex; align-items: center; justify-content: center; gap: 1rem;'><span style='font-size: 1.5rem; opacity: 0.8;'>💡</span><span style='color: #E2E8F0; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.025em;'>AI-Powered Insights</span></div></div></div>
+    """, unsafe_allow_html=True)
     
     # Data input section
     df = create_sidebar_data_input()
@@ -2341,16 +3319,13 @@ def main():
         
         for insight in insights[:3]:  # Show top 3 insights
             st.markdown(f"""
-            <div style='background: #1E293B; padding: 1rem; border-radius: 6px; margin-bottom: 0.75rem; border-left: 4px solid #3B82F6;'>
-                <h4 style='color: #E5E7EB; margin: 0 0 0.5rem 0; font-size: 0.875rem; font-weight: 600;'>{insight['title']}</h4>
-                <p style='color: #94A3B8; margin: 0; font-size: 0.8125rem; line-height: 1.5;'>{insight['content']}</p>
-            </div>
+            <div style='background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, 0.1); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; border-left: 4px solid #3B82F6; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden;'><div style='position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, rgba(59, 130, 246, 0.6) 0%, transparent 100%); opacity: 0.8;'></div><h4 style='color: #F8FAFC; margin: 0 0 0.75rem 0; font-size: 0.9rem; font-weight: 600; letter-spacing: -0.025em; line-height: 1.3;'>{insight['title']}</h4><p style='color: #94A3B8; margin: 0; font-size: 0.8125rem; line-height: 1.6; font-weight: 400;'>{insight['content']}</p></div>
             """, unsafe_allow_html=True)
         
         st.markdown('</div>', unsafe_allow_html=True)
     
-    # Enhanced navigation tabs with spreadsheet
-    tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
+    # Enhanced navigation tabs with horizontal scrolling
+    tab_names = [
         "📊 Overview", 
         "📈 Trends", 
         "🔍 Analytics", 
@@ -2358,31 +3333,43 @@ def main():
         "🔮 Forecasting",
         "⚠️ Anomalies",
         "📋 Data",
-        "📊 Spreadsheet"
-    ])
+        "📊 Spreadsheet",
+        "🚀 Advanced Sales"
+    ]
     
-    with tab1:
+    tab_keys = [
+        "overview", 
+        "trends", 
+        "analytics", 
+        "performance", 
+        "forecasting",
+        "anomalies",
+        "data",
+        "spreadsheet",
+        "advanced_sales"
+    ]
+    
+    # Create custom scrollable tabs
+    create_custom_scrollable_tabs(tab_names, tab_keys)
+    
+    # Display content based on active tab
+    current_tab = st.session_state.get('active_tab', 'overview')
+    
+    if current_tab == 'overview':
         create_overview_page(filtered_df)
-    
-    with tab2:
+    elif current_tab == 'trends':
         create_trends_page(filtered_df)
-    
-    with tab3:
+    elif current_tab == 'analytics':
         create_distribution_page(filtered_df)
-    
-    with tab4:
+    elif current_tab == 'performance':
         create_product_store_page(filtered_df)
-    
-    with tab5:
+    elif current_tab == 'forecasting':
         create_forecasting_page(filtered_df)
-    
-    with tab6:
+    elif current_tab == 'anomalies':
         create_anomaly_detection_page(filtered_df)
-    
-    with tab7:
+    elif current_tab == 'data':
         create_data_table_page(filtered_df)
-    
-    with tab8:
+    elif current_tab == 'spreadsheet':
         # Check if spreadsheet data is available for sync
         if 'spreadsheet_data' in st.session_state:
             st.info("🔄 Using synced data from spreadsheet. Changes in spreadsheet will reflect here.")
@@ -2392,6 +3379,8 @@ def main():
         
         # Add spreadsheet sidebar tools when on spreadsheet tab
         create_spreadsheet_sidebar()
+    elif current_tab == 'advanced_sales':
+        create_advanced_sales_dashboard(filtered_df)
     
     # Footer
     st.markdown("---")

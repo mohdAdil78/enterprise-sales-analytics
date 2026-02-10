@@ -203,7 +203,36 @@ portfolio/projects/
 - **Memory Management**: Optimized data structures for performance
 - **Responsive Design**: Smooth user experience with large datasets
 
-## 📈 Resume-Ready Project Description
+## 📸 Screenshots & Demonstrations
+
+> **Note**: To display screenshots properly, create an `images/` directory in the project root and add the following images:
+> - `dashboard_overview.png` - Main dashboard view
+> - `analytics_view.png` - Analytics and visualizations
+> - `spreadsheet_module.png` - Spreadsheet interface
+> - `ml_forecasting.png` - ML forecasting features
+> - `ui_design.png` - UI design showcase
+
+### 🎯 Main Dashboard Overview
+![Dashboard Overview](images/dashboard_overview.png)
+*Executive dashboard with real-time KPIs, revenue trends, and AI-powered insights*
+
+### 📊 Analytics & Visualizations
+![Analytics View](images/analytics_view.png)
+*Interactive analytics with multi-dimensional sales trends and performance metrics*
+
+### 📋 Spreadsheet Integration
+![Spreadsheet Module](images/spreadsheet_module.png)
+*Excel-style spreadsheet editor with formula support and live data synchronization*
+
+### 🔮 Machine Learning Features
+![ML Forecasting](images/ml_forecasting.png)
+*Advanced ML-powered forecasting with confidence intervals and anomaly detection*
+
+### 🎨 Modern UI Design
+![UI Design](images/ui_design.png)
+*Professional dark-themed interface with pill-style navigation and responsive design*
+
+## � Resume-Ready Project Description
 
 **Enterprise Sales Analytics Platform with ML-Powered Forecasting and Integrated Spreadsheet Editor**
 
